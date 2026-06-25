@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Executive Resilience Assessment — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0D1B4B;
+    --off-white:#E8E6E0;
+    --paper:#F4F2EC;
+    --line:#D8D4C8;
+    --ink:#1A1A1A;
+    --muted:#5F5A4F;
+    --gold:#9C7C2E;
+    --accent:#0D1B4B;
+    --shadow:0 4px 24px rgba(13,27,75,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tf-wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:48px 24px 96px;
+  }
+  .tf-progress{
+    height:4px;
+    background:var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:48px;
+  }
+  .tf-progress span{
+    display:block;
+    height:100%;
+    background:var(--navy);
+    width:0%;
+    transition:width .4s ease;
+  }
+  .tf-screen{
+    background:var(--off-white);
+    border-radius:18px;
+    padding:56px 56px 48px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    display:none;
+    animation:fade .4s ease;
+  }
+  .tf-screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .tf-section{
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:12px;
+    font-weight:600;
+  }
+  .tf-question{
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:28px;
+    line-height:1.25;
+    color:var(--navy);
+    margin-bottom:32px;
+    font-weight:500;
+  }
+  .tf-hint{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:-22px;
+    margin-bottom:28px;
+    font-weight:400;
+  }
+  .tf-options{display:flex;flex-direction:column;gap:10px}
+  .tf-opt{
+    background:#FFFFFF;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:18px 22px;
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .2s ease;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .tf-opt:hover{
+    border-color:var(--navy);
+    background:#FCFBF7;
+    transform:translateX(2px);
+  }
+  .tf-opt .k{
+    width:28px;height:28px;border-radius:6px;
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--muted);font-weight:600;
+    flex-shrink:0;
+  }
+  .tf-opt:hover .k{border-color:var(--navy);color:var(--navy)}
+  .tf-opt.selected{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:#FFFFFF;
+  }
+  .tf-opt.selected .k{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:#FFFFFF}
+
+  .tf-input{
+    width:100%;
+    background:#FFFFFF;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--ink);
+    margin-bottom:12px;
+    transition:border .2s ease;
+  }
+  .tf-input:focus{outline:none;border-color:var(--navy)}
+
+  .tf-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:36px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+  }
+  .tf-btn{
+    background:var(--navy);
+    color:#FFFFFF;
+    border:none;
+    border-radius:8px;
+    padding:14px 28px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s ease;
+    font-family:inherit;
+    letter-spacing:0.02em;
+  }
+  .tf-btn:hover{background:#091338;transform:translateY(-1px)}
+  .tf-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+  .tf-btn.ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+  }
+  .tf-btn.ghost:hover{color:var(--navy);border-color:var(--navy);background:transparent}
+
+  /* Welcome screen */
+  .tf-welcome .tf-question{
+    font-size:36px;
+    line-height:1.15;
+    margin-bottom:16px;
+  }
+  .tf-welcome p{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.6;
+    margin-bottom:32px;
+    max-width:520px;
+  }
+  .tf-stats{
+    display:flex;
+    gap:32px;
+    padding:24px 0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    margin-bottom:32px;
+  }
+  .tf-stat .n{
+    font-family:'Playfair Display',serif;
+    font-size:28px;
+    color:var(--navy);
+    font-weight:600;
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .tf-stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:500}
+
+  /* Opt-in gate */
+  .tf-gate .tf-question{font-size:24px;margin-bottom:8px}
+  .tf-gate .tf-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+
+  /* Results */
+  .tf-results .tf-result-tier{
+    display:inline-block;
+    padding:6px 14px;
+    background:var(--navy);
+    color:#FFFFFF;
+    border-radius:6px;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:18px;
+  }
+  .tf-results .tf-result-score{
+    font-family:'Playfair Display',serif;
+    font-size:64px;
+    color:var(--navy);
+    font-weight:600;
+    line-height:1;
+    margin-bottom:8px;
+  }
+  .tf-results .tf-result-label{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:28px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    font-weight:500;
+  }
+  .tf-results .tf-result-headline{
+    font-family:'Playfair Display',serif;
+    font-size:22px;
+    color:var(--ink);
+    line-height:1.3;
+    margin-bottom:20px;
+    font-weight:500;
+  }
+  .tf-results .tf-result-body{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--muted);
+    margin-bottom:28px;
+  }
+  .tf-breakdown{
+    background:#FFFFFF;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+    margin-bottom:28px;
+  }
+  .tf-breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .tf-breakdown-row:last-child{border-bottom:none}
+  .tf-breakdown-row .name{font-size:13px;color:var(--ink);font-weight:500}
+  .tf-breakdown-row .bar{
+    flex:1;
+    height:6px;
+    background:var(--paper);
+    border-radius:3px;
+    margin:0 16px;
+    overflow:hidden;
+  }
+  .tf-breakdown-row .bar span{
+    display:block;height:100%;
+    background:linear-gradient(90deg,var(--gold),var(--navy));
+    border-radius:3px;
+  }
+  .tf-breakdown-row .val{
+    font-family:'Playfair Display',serif;
+    font-size:15px;
+    color:var(--navy);
+    font-weight:600;
+    min-width:38px;
+    text-align:right;
+  }
+  .tf-cta{
+    display:block;
+    text-align:center;
+    background:var(--navy);
+    color:#FFFFFF;
+    padding:18px 28px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:12px;
+    transition:all .2s ease;
+  }
+  .tf-cta:hover{background:#091338}
+  .tf-foot-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .tf-brand{
+    text-align:center;
+    margin-bottom:24px;
+    font-family:'Playfair Display',serif;
+    font-size:14px;
+    color:var(--muted);
+    letter-spacing:0.05em;
+  }
+  .tf-brand strong{color:var(--navy);font-weight:600}
+
+  .demo-tag{
+    position:fixed;
+    top:16px;right:16px;
+    background:var(--navy);
+    color:#fff;
+    padding:6px 12px;
+    border-radius:6px;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    font-weight:600;
+    z-index:10;
+  }
+  @media(max-width:640px){
+    .tf-wrap{padding:24px 16px 60px}
+    .tf-screen{padding:36px 28px}
+    .tf-welcome .tf-question{font-size:28px}
+    .tf-question{font-size:22px}
+    .tf-stats{flex-direction:column;gap:18px}
+  }
+</style>
+</head>
+<body>
+<div class="demo-tag">Sample Build</div>
+
+<div class="tf-wrap">
+  <div class="tf-brand">Assessment by <strong>Dr. — Executive Coach &amp; Licensed Therapist</strong></div>
+  <div class="tf-progress"><span id="bar"></span></div>
+
+  <!-- WELCOME -->
+  <div class="tf-screen tf-welcome active" data-screen="0">
+    <div class="tf-section">Welcome</div>
+    <div class="tf-question">How resilient is your leadership, really?</div>
+    <p>Take this 23-question assessment to get a clear, evidence-based picture of where you are strong, where you are leaking energy, and what to work on first. You will receive a personalized score, a section-by-section breakdown, and one specific next step — by email, within 60 seconds of finishing.</p>
+    <div class="tf-stats">
+      <div class="tf-stat"><div class="n">23</div><div class="l">Questions</div></div>
+      <div class="tf-stat"><div class="n">~6 min</div><div class="l">Time</div></div>
+      <div class="tf-stat"><div class="n">3</div><div class="l">Core dimensions</div></div>
+    </div>
+    <button class="tf-btn" onclick="go(1)">Begin Assessment →</button>
+  </div>
+
+  <!-- SECTION 1 — QUESTION 1 -->
+  <div class="tf-screen" data-screen="1">
+    <div class="tf-section">Section 1 of 3 · Cognitive Load</div>
+    <div class="tf-question">In the last two weeks, how often did you finish the day with mental bandwidth left for non-work life?</div>
+    <div class="tf-options">
+      <div class="tf-opt" onclick="pick(this,1)"><span class="k">A</span> Almost every day</div>
+      <div class="tf-opt" onclick="pick(this,2)"><span class="k">B</span> 2–3 days a week</div>
+      <div class="tf-opt" onclick="pick(this,3)"><span class="k">C</span> Rarely</div>
+      <div class="tf-opt" onclick="pick(this,4)"><span class="k">D</span> Almost never — I am running on empty</div>
+    </div>
+    <div class="tf-actions">
+      <button class="tf-btn ghost" onclick="go(0)">← Back</button>
+      <button class="tf-btn" onclick="go(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2 SAMPLE -->
+  <div class="tf-screen" data-screen="2">
+    <div class="tf-section">Section 2 of 3 · Emotional Regulation</div>
+    <div class="tf-question">When a difficult emotion arises during a high-stakes conversation, your first move is to:</div>
+    <div class="tf-hint">Choose the answer that is most true for you today, not the one you aspire to.</div>
+    <div class="tf-options">
+      <div class="tf-opt" onclick="pick(this,1)"><span class="k">A</span> Slow down and feel it before responding</div>
+      <div class="tf-opt" onclick="pick(this,2)"><span class="k">B</span> Push through and process later</div>
+      <div class="tf-opt" onclick="pick(this,3)"><span class="k">C</span> Get sharp or defensive, then regret it</div>
+      <div class="tf-opt" onclick="pick(this,4)"><span class="k">D</span> Shut down and withdraw</div>
+    </div>
+    <div class="tf-actions">
+      <button class="tf-btn ghost" onclick="go(1)">← Back</button>
+      <button class="tf-btn" onclick="go(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3 SAMPLE -->
+  <div class="tf-screen" data-screen="3">
+    <div class="tf-section">Section 3 of 3 · Somatic Capacity</div>
+    <div class="tf-question">How connected are you to physical signals of stress in your body before they become burnout?</div>
+    <div class="tf-options">
+      <div class="tf-opt" onclick="pick(this,1)"><span class="k">A</span> I notice early and adjust</div>
+      <div class="tf-opt" onclick="pick(this,2)"><span class="k">B</span> I notice once it is loud</div>
+      <div class="tf-opt" onclick="pick(this,3)"><span class="k">C</span> I usually miss the signals entirely</div>
+      <div class="tf-opt" onclick="pick(this,4)"><span class="k">D</span> I am disconnected from my body most of the time</div>
+    </div>
+    <div class="tf-actions">
+      <button class="tf-btn ghost" onclick="go(2)">← Back</button>
+      <button class="tf-btn" onclick="go(4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- OPT-IN GATE -->
+  <div class="tf-screen tf-gate" data-screen="4">
+    <div class="tf-section">Almost there</div>
+    <div class="tf-question">Where should I send your personalized report?</div>
+    <div class="tf-sub">Your full breakdown, score, and one recommended next step will arrive in your inbox within 60 seconds. No spam, ever.</div>
+    <input class="tf-input" type="text" placeholder="First name" />
+    <input class="tf-input" type="email" placeholder="Email address" />
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px">
+      By submitting you agree to receive occasional emails from Dr. — . Unsubscribe anytime in one click.
+    </div>
+    <div class="tf-actions" style="border-top:none;padding-top:0;margin-top:16px">
+      <button class="tf-btn ghost" onclick="go(3)">← Back</button>
+      <button class="tf-btn" onclick="go(5)">Send my report →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="tf-screen tf-results" data-screen="5">
+    <div class="tf-section">Your Result</div>
+    <div class="tf-result-tier">Tier · Stretched but Steady</div>
+    <div class="tf-result-score">68<span style="font-size:28px;color:var(--muted)">/100</span></div>
+    <div class="tf-result-label">Resilience Index</div>
+    <div class="tf-result-headline">You are holding — but the cost of holding is starting to show.</div>
+    <div class="tf-result-body">
+      Your cognitive load and emotional regulation scores are healthy, but your somatic capacity score suggests your body is carrying stress your mind has not yet registered. This is the most common pattern we see in high-performing leaders between years 8 and 15 of their career. Without intervention, it tends to surface as sleep disruption or reactive decision-making within 6 to 9 months.
+    </div>
+    <div class="tf-breakdown">
+      <div class="tf-breakdown-row"><span class="name">Cognitive Load</span><span class="bar"><span style="width:78%"></span></span><span class="val">78</span></div>
+      <div class="tf-breakdown-row"><span class="name">Emotional Regulation</span><span class="bar"><span style="width:72%"></span></span><span class="val">72</span></div>
+      <div class="tf-breakdown-row"><span class="name">Somatic Capacity</span><span class="bar"><span style="width:54%"></span></span><span class="val">54</span></div>
+    </div>
+    <a class="tf-cta" href="#">Book a 30-min debrief call →</a>
+    <div class="tf-foot-note">A full copy of this report is on its way to your inbox now.</div>
+  </div>
+</div>
+
+<script>
+  const screens = document.querySelectorAll('.tf-screen');
+  const bar = document.getElementById('bar');
+  const total = screens.length; // 6 screens, but progress = (index/(total-1))*100
+  function go(n){
+    screens.forEach(s=>s.classList.remove('active'));
+    const target = document.querySelector(`[data-screen="${n}"]`);
+    if(target) target.classList.add('active');
+    bar.style.width = (n/(total-1))*100 + '%';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function pick(el,val){
+    const opts = el.parentElement.querySelectorAll('.tf-opt');
+    opts.forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  // init
+  bar.style.width = (0/(total-1))*100 + '%';
+</script>
+</body>
+</html>
